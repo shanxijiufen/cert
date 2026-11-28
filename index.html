@@ -90,6 +90,18 @@
     white-space:nowrap;
   }
   .okchip.bad{color:#b03a2e;background:rgba(176,58,46,.07);border-color:rgba(176,58,46,.25)}
+  .ok.expired .okmark{background:linear-gradient(140deg,#b8473a,#8a2a20);box-shadow:0 4px 10px rgba(160,50,40,.26)}
+  .ok.expired .oktx b{color:#a9342a}
+  .expnote{
+    display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:8px;
+    background:rgba(176,58,46,.055);border:1px solid rgba(176,58,46,.22);
+    color:#8a2a20;font-size:11.5px;line-height:1.75;letter-spacing:.4px;
+  }
+  .expnote i{
+    flex:0 0 auto;display:grid;place-items:center;width:16px;height:16px;margin-top:1px;
+    border-radius:50%;background:rgba(176,58,46,.9);color:#fff;font:700 11px/1 sans-serif;font-style:normal;
+  }
+  .expnote b{color:#8a2a20}
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:6px}
   .cell{padding:12px 2px 11px;border-bottom:1px dotted var(--line);min-width:0}
@@ -252,13 +264,18 @@ function checkId(n,t){
 
 function resultCard(o){
   var vs = validState(o.valid || o.e);
+  var bad = vs.bad;
   return '<div class="card">'+
     '<div class="stamp"><span>核</span><span>验</span><span>专</span><span>用</span></div>'+
-    '<div class="ok">'+
-      '<div class="okmark">✓</div>'+
+    '<div class="ok'+(bad?' expired':'')+'">'+
+      '<div class="okmark">'+(bad?'✕':'✓')+'</div>'+
       '<div class="oktx">'+
-        '<b>核验通过'+(vs.txt ? '<span class="okchip'+(vs.bad?' bad':'')+'">'+vs.txt+'</span>' : '')+'</b>'+
-        '<span class="oksub">签发信息完整 · 与证书一致</span>'+
+        '<b>'+(bad?'核验不通过':'核验通过')+(vs.txt ? '<span class="okchip'+(bad?' bad':'')+'">'+vs.txt+'</span>' : '')+'</b>'+
+        '<span class="oksub">'+(
+          bad
+            ? '签发信息完整，但该证书已超出有效期'
+            : '签发信息完整 · 与证书一致'
+        )+'</span>'+
       '</div>'+
     '</div>'+
     '<div class="grid">'+
@@ -271,6 +288,9 @@ function resultCard(o){
       cell('检 定 日 期', slash(o.t))+
       cell('有 效 期 至', slash(o.e))+
     '</div>'+
+    (bad
+      ? '<div class="expnote"><i>!</i><span>该证书有效期已于 <b>'+slash(o.e)+'</b> 届满，<b>核验结论为不通过</b>，不作为有效使用依据；如需继续使用，请联系出具单位重新检定并换发证书。</span></div>'
+      : '')+
     '<div class="meta">'+
       '<span>核验编号 <b>'+checkId(o.no,o.t)+'</b></span>'+
       '<span>核验时间 <b>'+nowText()+'</b></span>'+
