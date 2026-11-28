@@ -161,6 +161,33 @@
   .foot .org{color:#5c675d;font-size:12.5px;font-weight:600;letter-spacing:1px}
   .foot .note{font-size:10.5px;color:#9aa298;margin-top:4px}
 
+  /* ---------- 登录闸门 ---------- */
+  body.locked #main, body.locked .foot{display:none}
+  body:not(.locked) .gate{display:none}
+  .gate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 20px 22px;
+    box-shadow:0 14px 30px rgba(18,63,54,.10),0 2px 0 rgba(193,154,60,.12);animation:rise .5s ease both}
+  .gate .gt{text-align:center;margin-bottom:20px}
+  .gate .gt h2{margin:0;font-size:16px;letter-spacing:3px;color:var(--green)}
+  .gate .gt p{margin:8px 0 0;font-size:11.5px;letter-spacing:1px;color:var(--muted);line-height:1.8}
+  .gate label{display:block;margin-bottom:13px}
+  .gate label span{display:block;font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:7px}
+  .gate input{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fffef9;
+    font-size:14px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .gate input:focus{border-color:rgba(27,85,72,.55);box-shadow:0 0 0 3px rgba(27,85,72,.08)}
+  .gate .remember{display:flex;align-items:center;gap:7px;margin:2px 0 16px;font-size:11.5px;color:var(--muted);letter-spacing:.6px}
+  .gate .remember input{width:14px;height:14px;padding:0;margin:0;accent-color:#1b5548}
+  .gate button{
+    width:100%;padding:13px 0;border:0;border-radius:9px;cursor:pointer;
+    background:linear-gradient(135deg,#1b5548,#0d332c);color:#f8f4e8;
+    font-size:15px;font-weight:700;letter-spacing:4px;box-shadow:0 8px 18px rgba(18,63,54,.24);
+  }
+  .gate button:active{transform:translateY(1px)}
+  .gate .gerr{margin:12px 0 0;font-size:11.5px;letter-spacing:.6px;color:var(--red);text-align:center;min-height:16px}
+  .gate .gfoot{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);
+    font-size:10.5px;line-height:1.9;color:#9aa298;letter-spacing:.5px;text-align:center}
+
   @media (max-width:420px){
     .grid{grid-template-columns:1fr}
     .cell.full{display:block}
@@ -170,7 +197,7 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="page">
   <div class="hd">
     <div class="hd-in">
@@ -183,6 +210,18 @@
     </div>
   </div>
   <div class="wrap">
+    <div id="gate" class="gate">
+      <div class="gt">
+        <h2>证书核验系统</h2>
+        <p>本系统仅向授权人员开放<br>请使用账号密码登录后核验证书</p>
+      </div>
+      <label><span>账 号</span><input id="gU" autocomplete="username" placeholder="请输入账号"></label>
+      <label><span>密 码</span><input id="gP" type="password" autocomplete="current-password" placeholder="请输入密码"></label>
+      <div class="remember"><input id="gR" type="checkbox" checked><label for="gR" style="margin:0;display:inline;color:#7f887f;letter-spacing:.6px">7 天内免登录（本机）</label></div>
+      <button type="button" id="gBtn">登 录</button>
+      <div class="gerr" id="gErr"></div>
+      <div class="gfoot">账号由出具单位统一分配 · 如遗失请联系管理员重置<br>本页面仅用于核验证书签发信息</div>
+    </div>
     <div id="main"></div>
     <div class="foot">
       <div class="org" id="footOrg">山西九汾计量科技有限公司</div>
@@ -226,6 +265,56 @@ document.getElementById('footOrg').textContent = CONFIG.org;
 
 var no = q('no').trim(), code = q('code').trim();
 var main = document.getElementById('main');
+
+/* ================= 登录闸门 =================
+   改账号密码就改下面这两行：
+   u = 账号（明文）；p = 密码的 base64 编码
+   （例：密码 jfjl2026 → p 填 amZqbDIwMjY=）
+   =========================================== */
+var AUTH = { u: 'jfjl', p: 'amZqbDIwMjY=', days: 7 };
+var AUTH_KEY = 'jfjl_auth_v1';
+
+function authGet(){
+  try { var v = Number(localStorage.getItem(AUTH_KEY) || 0); return isNaN(v) ? 0 : v; } catch(e){ return 0; }
+}
+function authSet(){ try { localStorage.setItem(AUTH_KEY, String(Date.now())); } catch(e){} }
+function unlock(){
+  document.body.classList.remove('locked');
+  var g = document.getElementById('gate');
+  if (g) g.style.display = 'none';
+}
+(function initGate(){
+  var t = authGet();
+  if (t && (Date.now() - t) < AUTH.days * 86400000) { unlock(); return; }
+  document.body.classList.add('locked');
+
+  var u = document.getElementById('gU'), p = document.getElementById('gP'),
+      r = document.getElementById('gR'), btn = document.getElementById('gBtn'),
+      err = document.getElementById('gErr');
+  var fails = 0, blockedUntil = 0;
+
+  function tryLogin(){
+    var now = Date.now();
+    if (now < blockedUntil) { err.textContent = '尝试次数过多，请稍后再试'; return; }
+    var un = u.value.trim(), pw = p.value;
+    var want = '';
+    try { want = atob(AUTH.p); } catch(e){ want = AUTH.p; }
+    if (un === AUTH.u && pw === want) {
+      err.textContent = '';
+      if (r.checked) { authSet(); } else { try { localStorage.removeItem(AUTH_KEY); } catch(e){} }
+      unlock();
+    } else {
+      fails++;
+      err.textContent = fails >= 5 ? '账号或密码不正确（已连续错误 '+fails+' 次）' : '账号或密码不正确，请重新输入';
+      if (fails >= 5) { blockedUntil = Date.now() + 20000; fails = 0; u.value = ''; p.value = ''; u.focus(); }
+    }
+  }
+
+  btn.addEventListener('click', tryLogin);
+  [u, p].forEach(function(el){
+    el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') tryLogin(); });
+  });
+})();
 
 /* 内容随码：二维码里直接带证书数据 d=<base64url JSON> */
 function b64urlDecode(s){
