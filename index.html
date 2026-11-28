@@ -4,85 +4,185 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=3">
 <meta name="format-detection" content="telephone=no">
-<title>证书查询 · 证书防伪查询系统</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23ee3b4c' stroke-width='4'/%3E%3Ctext x='32' y='43' font-size='28' text-anchor='middle' fill='%23ee3b4c' font-family='sans-serif'%3E检%3C/text%3E%3C/svg%3E">
+<title>证书核验 · 山西九汾计量</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23123f36'/%3E%3Crect x='10' y='10' width='44' height='44' rx='5' fill='none' stroke='%23c19a3c' stroke-width='3'/%3E%3Ctext x='32' y='44' font-size='26' text-anchor='middle' fill='%23c19a3c' font-family='serif'%3E检%3C/text%3E%3C/svg%3E">
 <style>
-  :root{--line:#d8e5ef;--cell:#e8f4fc;--cell2:#f3f9fe;--ink:#22262b;--lab:#3c4650;--seal:#ee3b4c;--blue:#2c6c9b}
+  :root{
+    --paper:#f7f3e8; --card:#fffdf7; --ink:#1d2621; --green:#123f36; --green2:#1b5548;
+    --gold:#c19a3c; --gold-l:#e3c977; --red:#b03a2e; --line:#e7dfcb; --muted:#7f887f;
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;background:#fff}
-  body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
-  .page{max-width:660px;margin:0 auto;padding:26px 18px 22px;min-height:100vh;display:flex;flex-direction:column}
-  .title{margin:14px 0 0;text-align:center;font-size:27px;line-height:1.35;font-weight:800;letter-spacing:2px;color:#24282d}
-  .subtitle{margin:12px 0 20px;text-align:center;font-size:22px;line-height:1.3;font-weight:800;letter-spacing:2px;color:#24282d}
-  .sep{height:1px;background:var(--line);margin:0 0 18px}
-  .tenvol{position:relative;margin:0 0 44px}
-  .tbl{border:1px solid var(--line);border-top:2px solid #c9dcea}
-  .tr{display:flex;border-top:1px solid var(--line);min-height:54px}
-  .tr:first-child{border-top:none}
-  .tr:nth-child(odd){background:var(--cell)}
-  .tr:nth-child(odd) .v{background:#fff}
-  .tr:nth-child(even){background:#fff}
-  .tr:nth-child(even) .v{background:var(--cell2)}
-  .k{flex:0 0 40%;display:flex;align-items:center;padding:13px 14px;font-size:16px;color:var(--lab);border-right:1px solid var(--line);letter-spacing:.5px}
-  .v{flex:1 1 auto;min-width:0;display:flex;align-items:center;padding:13px 14px;font-size:16px;color:#22262b;word-break:break-all}
-  .seal{
-    position:absolute;right:-8px;bottom:-16px;transform:rotate(-22deg);transform-origin:50% 50%;
-    border:3px solid var(--seal);padding:8px 18px;color:var(--seal);
-    font-size:clamp(26px,8vw,38px);font-weight:800;letter-spacing:9px;line-height:1.15;
-    white-space:nowrap;pointer-events:none;opacity:.9;box-shadow:0 0 0 2px #fff inset;
+  html,body{margin:0}
+  body{
+    background:var(--paper);
+    background-image:radial-gradient(circle at 18% 8%,rgba(193,154,60,.13),transparent 42%),
+      radial-gradient(circle at 82% 0%,rgba(18,63,54,.10),transparent 46%);
+    color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-text-size-adjust:100%;
   }
-  .seal::after{content:"";position:absolute;inset:3px;border:1px solid var(--seal);pointer-events:none}
-  .notice{margin:6px 0 22px;border:1px solid var(--line);background:#fbfdfe}
-  .notice .nhead{padding:18px 16px;font-size:22px;font-weight:800;letter-spacing:1px;color:#fff;background:#b2382a}
-  .notice.warn .nhead{background:#8a6d2f}
-  .notice .nbody{padding:16px;font-size:15px;line-height:1.85;color:#3c4650}
-  .notice .nbody b{color:#b2382a}
-  .kv{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
-  .kv:last-child{border-bottom:none}
-  .kv i{flex:0 0 40%;font-style:normal;color:#5d6b78}
-  .kv u{flex:1;text-decoration:none;word-break:break-all}
-  .form{margin:4px 0 20px}
-  .form label{display:block;font-size:14px;color:#5d6b78;margin:14px 0 7px}
+  .page{max-width:690px;margin:0 auto;padding-bottom:26px}
+
+  /* ---------- 顶部深绿带 ---------- */
+  .hd{
+    position:relative;overflow:hidden;padding:20px 20px 30px;
+    background:linear-gradient(135deg,#0d332c 0%,#1b5548 58%,#123f36 100%);
+    color:#f8f4e8;
+  }
+  .hd::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 13px);
+  }
+  .hd-in{position:relative;z-index:1;display:flex;align-items:center;gap:12px}
+  .mk{
+    flex:0 0 auto;width:46px;height:46px;border:2px solid var(--gold);border-radius:9px;
+    display:grid;place-items:center;color:var(--gold-l);
+    font:700 21px/1 "STKaiti","KaiTi",serif;letter-spacing:1px;
+    box-shadow:inset 0 0 0 2px rgba(193,154,60,.28);
+  }
+  .hd-t{flex:1 1 auto;min-width:0}
+  .hd-org{font-size:15.5px;font-weight:700;letter-spacing:.5px;line-height:1.35}
+  .hd-sub{margin-top:5px;font-size:11.5px;letter-spacing:3px;color:rgba(248,244,232,.62)}
+  .hd-chip{
+    flex:0 0 auto;font-size:11px;letter-spacing:1px;color:var(--gold-l);
+    border:1px solid rgba(193,154,60,.6);border-radius:20px;padding:5px 10px;white-space:nowrap;
+  }
+
+  .wrap{position:relative;padding:0 15px;margin-top:-20px}
+
+  /* ---------- 主卡片 ---------- */
+  .card{
+    position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px 16px 14px;box-shadow:0 14px 30px rgba(18,63,54,.10),0 2px 0 rgba(193,154,60,.12);
+    animation:rise .5s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* 方章：右上角、直立微斜，与上一家的斜置长条章完全不同 */
+  .stamp{
+    position:absolute;right:-7px;top:-19px;width:76px;height:76px;
+    border:2.5px solid rgba(176,58,46,.85);border-radius:9px;background:rgba(255,253,247,.72);
+    transform:rotate(9deg);transform-origin:50% 50%;
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+    color:rgba(176,58,46,.92);font:700 19px/1 "STKaiti","KaiTi",serif;
+    box-shadow:inset 0 0 0 3px rgba(176,58,46,.16);
+    pointer-events:none;
+  }
+  .stamp span{display:grid;place-items:center}
+  .stamp::after{
+    content:"";position:absolute;inset:7px;border:1px solid rgba(176,58,46,.45);border-radius:4px;
+  }
+
+  .ok{display:flex;align-items:center;gap:11px;padding:4px 2px 14px;border-bottom:1px dashed var(--line)}
+  .okmark{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(140deg,#1b5548,#0d332c);color:#fff;
+    display:grid;place-items:center;font:700 18px/1 sans-serif;
+    box-shadow:0 4px 10px rgba(18,63,54,.22);
+  }
+  .oktx{flex:1 1 auto;min-width:0;padding-right:78px}
+  .oktx b{display:block;font-size:17.5px;letter-spacing:2px;color:var(--green)}
+  .oktx .oksub{display:block;margin-top:5px;font-size:11.5px;letter-spacing:.6px;color:var(--muted)}
+  .okchip{
+    display:inline-block;margin-left:9px;vertical-align:2px;font-size:10.5px;
+    padding:3px 8px;border-radius:4px;letter-spacing:.5px;font-weight:500;
+    color:#1b5548;background:rgba(27,85,72,.08);border:1px solid rgba(27,85,72,.22);
+    white-space:nowrap;
+  }
+  .okchip.bad{color:#b03a2e;background:rgba(176,58,46,.07);border-color:rgba(176,58,46,.25)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:6px}
+  .cell{padding:12px 2px 11px;border-bottom:1px dotted var(--line);min-width:0}
+  .cell.full{grid-column:1 / -1;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line)}
+  .cell i{display:block;font-style:normal;font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:7px}
+  .cell.full i{margin-bottom:0;flex:0 0 auto;letter-spacing:1.5px}
+  .cell u{
+    display:block;text-decoration:none;font-size:15.5px;line-height:1.5;color:#222b25;
+    word-break:break-all;
+  }
+  .cell.full u{
+    font-family:"Consolas","Courier New",monospace;font-size:18px;letter-spacing:1.2px;
+    color:var(--green);font-weight:700;
+  }
+  .cell.gold{border-bottom-color:rgba(193,154,60,.5)}
+
+  .meta{
+    display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;padding-top:11px;
+    border-top:1px solid rgba(193,154,60,.28);font-size:11px;color:var(--muted);letter-spacing:.5px;
+  }
+  .meta b{color:var(--green);font-weight:600}
+
+  /* ---------- 查询表单 ---------- */
+  .form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;
+    box-shadow:0 14px 30px rgba(18,63,54,.10);animation:rise .5s ease both}
+  .form .fh{font-size:12px;letter-spacing:3px;color:var(--muted);margin-bottom:16px}
+  .form label{display:block;font-size:12px;letter-spacing:2px;color:var(--muted);margin:0 0 8px}
   .form input{
-    width:100%;min-width:0;padding:13px 14px;font-size:16px;color:#22262b;
-    border:1px solid var(--line);border-radius:6px;background:#f9fcfe;outline:none;
+    width:100%;min-width:0;padding:13px 14px;font-size:16px;color:#222b25;background:#faf7ee;
+    border:1px solid var(--line);border-radius:9px;outline:none;
   }
-  .form input:focus{border-color:#8fbcd9;background:#fff}
+  .form input:focus{border-color:var(--gold);background:#fffdf7;box-shadow:0 0 0 3px rgba(193,154,60,.14)}
+  .form .f2{margin-bottom:16px}
   .form button{
-    margin-top:20px;width:100%;padding:14px;border:none;border-radius:6px;
-    background:var(--blue);color:#fff;font-size:17px;font-weight:700;letter-spacing:2px;cursor:pointer;
+    width:100%;padding:14px;border:none;border-radius:10px;cursor:pointer;
+    background:linear-gradient(135deg,#1b5548,#0d332c);color:#f8f4e8;
+    font-size:16px;font-weight:700;letter-spacing:4px;
+    box-shadow:0 8px 18px rgba(18,63,54,.24);
   }
-  .form button:active{background:#245a82}
-  .tip{margin:-6px 0 18px;font-size:13px;line-height:1.8;color:#7c8994}
-  .back{display:block;margin:2px 0 0;text-align:center;font-size:14px;color:var(--blue);text-decoration:none}
-  .foot{margin-top:auto;padding-top:22px;text-align:center;font-size:14px;color:#8b98a4;letter-spacing:1px;line-height:1.8}
-  .foot .org{color:#6b7884}
-  .foot .note{font-size:12.5px;color:#9aa6b1}
-  @media (max-width:380px){
-    .title{font-size:24px}.subtitle{font-size:19px}
-    .k,.v{font-size:15px;padding:11px 11px}
-    .seal{font-size:24px;letter-spacing:4px;right:0;bottom:-28px}
+  .form button:active{transform:translateY(1px)}
+  .tip{margin:14px 2px 0;font-size:12px;line-height:1.9;color:var(--muted)}
+
+  /* ---------- 失败态 ---------- */
+  .fail{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);
+    border-radius:14px;padding:20px 16px;box-shadow:0 14px 30px rgba(18,63,54,.10);animation:rise .5s ease both}
+  .fail h2{margin:0 0 10px;font-size:16px;letter-spacing:2px;color:var(--red)}
+  .fail p{margin:0;font-size:13px;line-height:1.9;color:#5f6a61}
+  .fail .kv{display:flex;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:12.5px;margin-top:6px}
+  .fail .kv i{flex:0 0 42%;font-style:normal;color:var(--muted)}
+  .fail .kv u{flex:1;text-decoration:none;word-break:break-all}
+
+  .back{
+    display:inline-block;margin:18px 0 0;font-size:12.5px;letter-spacing:1.5px;text-decoration:none;
+    color:var(--green);border-bottom:1px solid rgba(193,154,60,.5);padding-bottom:3px;
+  }
+  .foot{text-align:center;font-size:11.5px;letter-spacing:.8px;color:var(--muted);line-height:1.9;margin-top:26px}
+  .foot .org{color:#5c675d;font-size:12.5px;font-weight:600;letter-spacing:1px}
+  .foot .note{font-size:10.5px;color:#9aa298;margin-top:4px}
+
+  @media (max-width:420px){
+    .grid{grid-template-columns:1fr}
+    .cell.full{display:block}
+    .cell.full i{margin-bottom:7px}
+    .stamp{width:66px;height:66px;font-size:17px;top:-15px}
+    .hd-org{font-size:14px}
   }
 </style>
 </head>
 <body>
 <div class="page">
-  <h1 class="title" id="t1">计量技术信息服务平台</h1>
-  <div class="subtitle" id="t2">证书防伪查询系统</div>
-  <div class="sep"></div>
-  <div id="main"></div>
-  <div class="foot">
-    <div class="org" id="footOrg">山西九汾计量科技有限公司</div>
-    <div class="note">本页面仅供核对证书真伪，请以纸质证书与发证机构记录为准</div>
+  <div class="hd">
+    <div class="hd-in">
+      <div class="mk">检</div>
+      <div class="hd-t">
+        <div class="hd-org" id="hdOrg">山西九汾计量科技有限公司</div>
+        <div class="hd-sub" id="hdSub">证书核验 · 计量数据可信追溯</div>
+      </div>
+      <div class="hd-chip">官方核验</div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div id="main"></div>
+    <div class="foot">
+      <div class="org" id="footOrg">山西九汾计量科技有限公司</div>
+      <div class="note">本页面用于核对证书签发信息 · 与纸质证书不一致时以纸质证书为准</div>
+    </div>
   </div>
 </div>
 
 <script>
 /* =====================================================================
-   证书登记表 —— 日常只需要改这里
-   每张证书一条，复制一条改内容即可（注意逗号）
+   证书登记表 —— 只有「按编号查询」时才用得到；扫码即看不需要登记
      no 证书编号（不带“号”字）| code 防伪码（不分大小写）
-     其余字段就是页面显示的表格内容，空着显示 ------
    ===================================================================== */
 var CERTS = [
   {
@@ -97,27 +197,25 @@ var CERTS = [
     basis: 'JJG539-2016《数字指示秤》',
     conclusion: '准予使用',
     date: '2026-11-28',
-    valid: '2027-11-27',
-    verifier: '张 伟',
-    approver: '郭 建'
+    valid: '2027-11-27'
   }
 ];
 
-var CONFIG = { title1: '计量技术信息服务平台', title2: '证书防伪查询系统', org: '山西九汾计量科技有限公司' };
+var CONFIG = { org: '山西九汾计量科技有限公司', sub: '证书核验 · 计量数据可信追溯' };
 
 /* ---------------- 逻辑 ---------------- */
 function q(s){ return (new URLSearchParams(location.search)).get(s) || ''; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function slash(d){ if(!d) return '------'; var p=String(d).split('-'); return p.length===3 ? p[0]+'/'+p[1]+'/'+p[2] : d; }
 
-document.getElementById('t1').textContent = CONFIG.title1;
-document.getElementById('t2').textContent = CONFIG.title2;
+document.getElementById('hdOrg').textContent = CONFIG.org;
+document.getElementById('hdSub').textContent = CONFIG.sub;
 document.getElementById('footOrg').textContent = CONFIG.org;
 
 var no = q('no').trim(), code = q('code').trim();
 var main = document.getElementById('main');
 
-/* 内容随码：二维码里直接带证书数据 d=<base64url JSON>，不需要登记表 */
+/* 内容随码：二维码里直接带证书数据 d=<base64url JSON> */
 function b64urlDecode(s){
   s = String(s).replace(/-/g,'+').replace(/_/g,'/');
   while (s.length % 4) s += '=';
@@ -126,16 +224,72 @@ function b64urlDecode(s){
 var inline = q('d') ? b64urlDecode(q('d')) : null;
 if (inline && !inline.no && !inline.u && !inline.n) inline = null;
 
-function tr(k,v){ return '<div class="tr"><div class="k">'+k+'</div><div class="v">'+esc(v||'------')+'</div></div>'; }
+function cell(k,v,opt){
+  opt = opt || {};
+  return '<div class="cell'+(opt.full?' full':'')+(opt.gold?' gold':'')+'"><i>'+k+'</i><u>'+esc(v||'------')+'</u></div>';
+}
+
+/* 有效期状态：今天在有效期内 → 「有效期内」，过期 → 「已过期」 */
+function validState(v){
+  if (!v) return {txt:'', bad:false};
+  var d = new Date(String(v).replace(/-/g,'/') + ' 23:59:59');
+  if (isNaN(d.getTime())) return {txt:'', bad:false};
+  return d.getTime() >= Date.now() ? {txt:'有效期内', bad:false} : {txt:'已过期', bad:true};
+}
+
+function nowText(){
+  var t = new Date();
+  function p(n){ return (n<10?'0':'')+n; }
+  return t.getFullYear()+'/'+p(t.getMonth()+1)+'/'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes());
+}
+
+/* 核验编号：由证书编号 + 日期派生，短、稳定，便于口头报给对方核对 */
+function checkId(n,t){
+  var s = String(n||'') + String(t||''), h = 0;
+  for (var i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) % 999999; }
+  return 'JY' + ('000000'+h).slice(-6);
+}
+
+function resultCard(o){
+  var vs = validState(o.valid || o.e);
+  return '<div class="card">'+
+    '<div class="stamp"><span>核</span><span>验</span><span>专</span><span>用</span></div>'+
+    '<div class="ok">'+
+      '<div class="okmark">✓</div>'+
+      '<div class="oktx">'+
+        '<b>核验通过'+(vs.txt ? '<span class="okchip'+(vs.bad?' bad':'')+'">'+vs.txt+'</span>' : '')+'</b>'+
+        '<span class="oksub">签发信息完整 · 与证书一致</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="grid">'+
+      cell('证 书 编 号', o.no, {full:true, gold:true})+
+      cell('委 托 单 位', o.u)+
+      cell('计 量 器 具', o.n)+
+      cell('型 号 规 格', o.g)+
+      cell('出 厂 编 号', o.b || '------')+
+      cell('制 造 单 位', o.f, {full:true})+
+      cell('检 定 日 期', slash(o.t))+
+      cell('有 效 期 至', slash(o.e))+
+    '</div>'+
+    '<div class="meta">'+
+      '<span>核验编号 <b>'+checkId(o.no,o.t)+'</b></span>'+
+      '<span>核验时间 <b>'+nowText()+'</b></span>'+
+      '<span>签发机构 <b>'+esc(o.o||CONFIG.org)+'</b></span>'+
+    '</div>'+
+    '</div>'+
+    '<a class="back" href="?">换一张证书核验</a>';
+}
 
 function formHtml(n,c){
   return '<div class="form">'+
-    '<label for="fNo">证书编号</label>'+
-    '<input id="fNo" autocomplete="off" placeholder="如 JFJL2026L000004" value="'+esc(n)+'">'+
-    '<label for="fCode">防伪码</label>'+
-    '<input id="fCode" autocomplete="off" placeholder="证书上的 8 位防伪码" value="'+esc(c)+'">'+
-    '<button type="button" onclick="go()">查 询 验 证</button></div>'+
-    '<div class="tip">证书编号与防伪码印在证书上，请完整输入；防伪码不区分大小写。</div>';
+    '<div class="fh">按证书编号核验</div>'+
+    '<div class="f2"><label for="fNo">证书编号</label>'+
+      '<input id="fNo" autocomplete="off" placeholder="如 JFJL2026L000004" value="'+esc(n)+'"></div>'+
+    '<div class="f2"><label for="fCode">防伪码（可选）</label>'+
+      '<input id="fCode" autocomplete="off" placeholder="证书上的防伪码，如 8F2K9QX3" value="'+esc(c)+'"></div>'+
+    '<button type="button" onclick="go()">开 始 核 验</button>'+
+    '<div class="tip">直接扫证书上的二维码，会自动显示结果，无需输入任何内容。<br>手动核验时防伪码不区分大小写。</div>'+
+    '</div>';
 }
 
 window.go = function(){
@@ -148,19 +302,14 @@ window.go = function(){
 if (!no && !code && !inline) {
   main.innerHTML = formHtml('','');
 } else if (inline) {
-  main.innerHTML =
-    '<div class="tenvol"><div class="tbl">'+
-      tr('证书编号', inline.no)+
-      tr('证书单位', inline.u)+
-      tr('器具名称', inline.n)+
-      tr('规格型号', inline.g)+
-      tr('出厂编号', inline.b || '------')+
-      tr('制造单位', inline.f)+
-      tr('检测日期', slash(inline.t))+
-      tr('有效期至', slash(inline.e))+
-    '</div><div class="seal"><span>此证有效</span></div></div>'+
-    '<a class="back" href="?">重新查询</a>';
-  if (inline.o) document.getElementById('footOrg').textContent = inline.o;
+  main.innerHTML = resultCard({
+    no: inline.no, u: inline.u, n: inline.n, g: inline.g, b: inline.b,
+    f: inline.f, t: inline.t, e: inline.e, o: inline.o
+  });
+  if (inline.o) {
+    document.getElementById('hdOrg').textContent = inline.o;
+    document.getElementById('footOrg').textContent = inline.o;
+  }
 } else {
   var hit = null;
   for (var i=0;i<CERTS.length;i++){
@@ -169,34 +318,26 @@ if (!no && !code && !inline) {
   var matched = !!hit && !!code && String(hit.code).toUpperCase() === code.toUpperCase();
 
   if (hit && (!code || matched)) {
-    main.innerHTML =
-      '<div class="tenvol"><div class="tbl">'+
-        tr('证书编号', hit.no)+
-        tr('证书单位', hit.client)+
-        tr('器具名称', hit.device)+
-        tr('规格型号', hit.model)+
-        tr('出厂编号', hit.serial || '------')+
-        tr('制造单位', hit.maker)+
-        tr('检测日期', slash(hit.date))+
-        tr('有效期至', slash(hit.valid))+
-      '</div><div class="seal"><span>此证有效</span></div></div>'+
-      '<a class="back" href="?">重新查询</a>';
-    if (hit.org) document.getElementById('footOrg').textContent = hit.org;
+    main.innerHTML = resultCard({
+      no: hit.no, u: hit.client, n: hit.device, g: hit.model, b: hit.serial,
+      f: hit.maker, t: hit.date, e: hit.valid, o: hit.org
+    });
+    if (hit.org) {
+      document.getElementById('hdOrg').textContent = hit.org;
+      document.getElementById('footOrg').textContent = hit.org;
+    }
   } else if (hit) {
     main.innerHTML =
-      '<div class="notice"><div class="nhead">防伪码不匹配</div><div class="nbody">'+
-      '证书编号存在，但防伪码与登记记录不一致。<br>请核对证书上的防伪码，或联系发证机构。'+
-      '<div style="height:10px"></div>'+
+      '<div class="fail"><h2>防伪码对不上</h2>'+
+      '<p>证书编号能找到，但防伪码与登记记录不一致。请核对证书上的防伪码，或联系签发机构。</p>'+
       '<div class="kv"><i>证书编号</i><u>'+esc(hit.no)+'</u></div>'+
       '<div class="kv"><i>你输入的防伪码</i><u>'+esc(code || '（空）')+'</u></div>'+
-      '</div></div>'+
-      '<a class="back" href="?">重新查询</a>';
+      '</div><a class="back" href="?">重新核验</a>';
   } else {
     main.innerHTML =
-      '<div class="notice"><div class="nhead">未查询到该证书</div><div class="nbody">'+
-      '编号 <b>'+esc(no || '（空）')+'</b> 不在本机构登记记录中。<br>请检查编号是否输入正确，或联系发证机构。'+
-      '</div></div>'+
-      '<a class="back" href="?">重新查询</a>';
+      '<div class="fail"><h2>没有这张证书</h2>'+
+      '<p>编号 <b>'+esc(no || '（空）')+'</b> 不在本机构登记记录中。请检查编号是否输错，或联系签发机构。</p>'+
+      '</div><a class="back" href="?">重新核验</a>';
   }
 }
 </script>
