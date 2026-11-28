@@ -117,6 +117,15 @@ document.getElementById('footOrg').textContent = CONFIG.org;
 var no = q('no').trim(), code = q('code').trim();
 var main = document.getElementById('main');
 
+/* 内容随码：二维码里直接带证书数据 d=<base64url JSON>，不需要登记表 */
+function b64urlDecode(s){
+  s = String(s).replace(/-/g,'+').replace(/_/g,'/');
+  while (s.length % 4) s += '=';
+  try { return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch(e){ return null; }
+}
+var inline = q('d') ? b64urlDecode(q('d')) : null;
+if (inline && !inline.no && !inline.u && !inline.n) inline = null;
+
 function tr(k,v){ return '<div class="tr"><div class="k">'+k+'</div><div class="v">'+esc(v||'------')+'</div></div>'; }
 
 function formHtml(n,c){
@@ -136,8 +145,22 @@ window.go = function(){
   location.href = '?no=' + encodeURIComponent(n) + '&code=' + encodeURIComponent(c);
 };
 
-if (!no && !code) {
+if (!no && !code && !inline) {
   main.innerHTML = formHtml('','');
+} else if (inline) {
+  main.innerHTML =
+    '<div class="tenvol"><div class="tbl">'+
+      tr('证书编号', inline.no)+
+      tr('证书单位', inline.u)+
+      tr('器具名称', inline.n)+
+      tr('规格型号', inline.g)+
+      tr('出厂编号', inline.b || '------')+
+      tr('制造单位', inline.f)+
+      tr('检测日期', slash(inline.t))+
+      tr('有效期至', slash(inline.e))+
+    '</div><div class="seal"><span>此证有效</span></div></div>'+
+    '<a class="back" href="?">重新查询</a>';
+  if (inline.o) document.getElementById('footOrg').textContent = inline.o;
 } else {
   var hit = null;
   for (var i=0;i<CERTS.length;i++){
